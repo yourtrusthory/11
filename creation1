@@ -1,0 +1,81 @@
+<!-- Left Pane: Generator Controls -->
+        <section id="forgeView" class="w-full md:w-1/2 lg:w-[500px] h-full flex flex-col border-r border-gray-800/50 glass-panel shadow-2xl z-10 shrink-0 transition-all duration-300">
+            <div class="p-6 border-b border-gray-800/50 shrink-0">
+                <h2 class="text-xl font-bold text-white mb-1">Character Forge</h2>
+                <p class="text-sm text-gray-400">Design your persona and let AI fill in the details.</p>
+            </div>
+            
+            <div class="p-6 flex-1 overflow-y-auto space-y-6">
+                <!-- Concept Input -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Core Concept</label>
+                        <input type="file" id="visionInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        <button onclick="document.getElementById('visionInput').click()" class="text-[10px] font-bold bg-primary-500/10 text-primary-400 hover:bg-primary-500/20 px-2 py-1 rounded transition-colors flex items-center gap-1">
+                            <span>✨</span> Image to Concept
+                        </button>
+                    </div>
+                    <textarea id="ideaInput" rows="2" class="w-full bg-gray-900/50 border border-gray-700 rounded-xl p-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all resize-none" placeholder="e.g. A cyberpunk ninja with a mechanical arm who loves coffee..."></textarea>
+                </div>
+
+                <!-- AI Generation Tools -->
+                <div class="space-y-3">
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">AI Assistants</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="generateContent('prompt')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-primary-400">✨</span> Enhance Prompt
+                        </button>
+                        <button onclick="generateContent('story')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-purple-400">📖</span> Backstory
+                        </button>
+                        <button onclick="generateContent('stats')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-emerald-400">⚔️</span> RPG Stats
+                        </button>
+                        <button onclick="generateContent('quotes')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-rose-400">💬</span> Quotes
+                        </button>
+                        <button onclick="generateContent('world')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-cyan-400">🌍</span> Worldbuild
+                        </button>
+                        <button onclick="generateContent('au')" class="action-btn flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="text-fuchsia-400">🌌</span> AU Shift
+                        </button>
+                        <div class="col-span-2 flex items-center gap-2">
+                            <select id="imageCountSelect" class="bg-gray-800 border border-gray-700 text-sm font-medium py-2.5 px-3 rounded-lg text-gray-300 focus:outline-none focus:border-primary-500 transition-colors cursor-pointer shadow-md">
+                                <option value="1">၁ ပုံ (1)</option>
+                                <option value="3">၃ ပုံ (3)</option>
+                                <option value="6">၆ ပုံ (6)</option>
+                                <option value="9">၉ ပုံ (9)</option>
+                                <option value="12">၁၂ ပုံ (12)</option>
+                            </select>
+                            <button onclick="generateImage()" class="action-btn flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-primary-600/20 to-purple-600/20 hover:from-primary-600/30 hover:to-purple-600/30 border border-primary-500/30 text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+                                <span class="text-amber-400">🖼️</span> ပုံဖန်တီးမည် (Generate Portrait)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Box -->
+                <div id="outputContainer" class="hidden flex-col h-64 transition-all duration-500 ease-in-out opacity-0 transform translate-y-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label id="outputTitle" class="text-xs font-bold text-gray-400 uppercase tracking-wider">Generated Output</label>
+                        <button id="copyBtn" onclick="copyOutput()" class="text-xs text-primary-400 hover:text-primary-300 font-medium bg-primary-500/10 px-2 py-1 rounded transition-colors">Copy</button>
+                    </div>
+                    <div class="relative flex-1 group">
+                        <textarea id="outputContent" readonly class="w-full h-full bg-gray-900 border border-gray-700 rounded-xl p-4 text-sm text-gray-300 focus:outline-none focus:border-primary-500 transition-all resize-none leading-relaxed no-scrollbar"></textarea>
+                        <div id="imageGrid" class="hidden w-full h-full overflow-y-auto grid grid-cols-2 gap-2 p-1 no-scrollbar"></div>
+                        
+                        <!-- Loading Overlay -->
+                        <div id="loadingOverlay" class="hidden absolute inset-0 bg-gray-900/80 backdrop-blur-sm rounded-xl items-center justify-center z-10">
+                            <div class="flex flex-col items-center">
+                                <svg class="animate-spin -ml-1 mr-3 h-8 w-8 text-primary-500 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span class="text-sm font-medium text-primary-400 loading-dots">Generating</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
